@@ -1,0 +1,6 @@
+1. I would create two different indexes: a B-Tree index on loan_id so that the API does not have to do a full table scan when querying by loan id (that is, `GET /loans/{id}/schedule`); and a function-based/indexed bitmap index on status since a lot of analytical queries filter by the values `OVERDUE` or `PENDING`, if the number of distinct statuses is very low (low cardinality), using a bitmap index is very effective in Oracle for reporting.
+
+2. I would also update the `amount_paid` column with the partial pay amount received. To manage the status, I would either utilize a new status value called `PARTIAL` or leave the status `PENDING` (since I still have not received the full obligation). The remaining balance calculation (`amount_due - amount_paid`) used for our analytical query will also affect how much the client owes me now, since I will have accurate data showing how much money the client owes me to this point in time.
+
+3. Strings that are concatenated directly with one another offer more opportunities for attackers to perform SQL Injection attacks against the database than those that are bound as variables to prepared statements. Attackers could insert a string like, “1 OR 1=1; DROP TABLE clients;” which would cause the database to execute an incomplete or harmful statement.
+
